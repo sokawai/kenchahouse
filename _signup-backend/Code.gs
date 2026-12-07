@@ -1,0 +1,307 @@
+/**
+ * Kencha House sign-ups: Google Apps Script backend.
+ *
+ * Receives sign-ups from the website form, checks them, saves them to the
+ * "Sign-ups" tab of this Google Sheet, and emails the parent (with e-Transfer
+ * instructions) and Kencha House. Free: runs on a normal Gmail account.
+ *
+ * Setup: see SETUP.md in this folder. In short:
+ *   1. Paste this file into Extensions > Apps Script of a new Google Sheet.
+ *   2. Run setup() once and allow the permissions.
+ *   3. Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).
+ *   4. Paste the web app URL into signup/signup-config.js on the website.
+ *
+ * To add a new class later: add an entry to CLASSES below, then
+ * Deploy > Manage deployments > Edit > Version: New version.
+ */
+
+// ---------- Settings ----------
+var SETTINGS = {
+  businessName: 'Kencha House',
+  etransferEmail: 'kenchahouse@gmail.com',
+  notifyEmail: 'kenchahouse@gmail.com',   // gets a copy of every sign-up
+  paymentHours: 24,
+  address: '222 Finch Ave W, Suite 105, North York, ON M2R 1M6',
+  waiverVersion: 'Kencha House Baby Play Cafe + Class Waiver (Dec 2026)',
+  waiverMonths: 6,
+  minSecondsOnPage: 3                      // faster than this = a bot
+};
+
+var CLASSES = {
+  'korean-language-class': {
+    name: 'Korean Language Class',
+    dates: 'Saturdays, January 9 to February 13, 2027',
+    price: 270,
+    firstClass: '2027-01-09',
+    slots: {
+      '9:15':  { label: '9:15 to 10:15 AM',     capacity: 3 },
+      '11:30': { label: '11:30 AM to 12:30 PM', capacity: 3 }
+    }
+  }
+};
+
+var SHEET_NAME = 'Sign-ups';
+var HEADERS = [
+  'Submitted at', 'Class', 'Time slot', 'Status', 'Paid', 'Payment due by',
+  'Child first name', 'Child birthday', 'Age at first class', 'Experience with Korean', 'Allergies / notes',
+  'Parent name', 'Phone', 'Email', 'Home address', 'Heard about us',
+  'Waiver signed by', 'Waiver version', 'Waiver signed at', 'Waiver expires',
+  'Privacy agreed', 'Paid email sent', 'Class ID', 'Slot ID'
+];
+var COL = {}; HEADERS.forEach(function (h, i) { COL[h] = i + 1; });
+
+// ---------- Web app ----------
+
+/** GET ?class=<id> returns which slots are full (never how many are left). */
+function doGet(e) {
+  var classId = e && e.parameter && e.parameter['class'];
+  var cls = CLASSES[classId];
+  if (!cls) return json_({ ok: false, message: 'Unknown class.' });
+  return json_({ ok: true, slots: slotStatus_(classId) });
+}
+
+/** POST: a sign-up from the website. */
+function doPost(e) {
+  var data;
+  try { data = JSON.parse(e.postData.contents); } catch (err) {
+    return json_({ ok: false, message: 'Something went wrong. Please try again.' });
+  }
+
+  // Spam checks. Bots get a quiet "ok" so they learn nothing.
+  if (data.website) return json_({ ok: true });
+  if (!(Number(data.elapsedMs) >= SETTINGS.minSecondsOnPage * 1000)) return json_({ ok: true });
+
+  var problem = validate_(data);
+  if (problem) return json_({ ok: false, message: problem });
+
+  var cls = CLASSES[data.classId];
+  var slot = cls.slots[data.slot];
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sheet = sheet_();
+    var rows = activeRows_(sheet, data.classId);
+
+    var dupe = rows.some(function (r) {
+      return String(r[COL['Email'] - 1]).toLowerCase() === data.email.toLowerCase() &&
+             String(r[COL['Child first name'] - 1]).toLowerCase() === data.childName.toLowerCase();
+    });
+    if (dupe) {
+      return json_({ ok: false, message: 'It looks like ' + data.childName + ' is already signed up for this class. Check your email, or write to ' + SETTINGS.etransferEmail + '.' });
+    }
+
+    var taken = rows.filter(function (r) { return r[COL['Slot ID'] - 1] === data.slot; }).length;
+    if (taken >= slot.capacity) {
+      return json_({ ok: false, message: 'Sorry, the ' + slot.label + ' class just filled up. Please pick another time, or email ' + SETTINGS.etransferEmail + ' to join the waitlist.', slots: slotStatus_(data.classId) });
+    }
+
+    var now = new Date();
+    var due = new Date(now.getTime() + SETTINGS.paymentHours * 3600 * 1000);
+    var expires = new Date(now); expires.setMonth(expires.getMonth() + SETTINGS.waiverMonths);
+
+    var row = [];
+    row[COL['Submitted at'] - 1] = now;
+    row[COL['Class'] - 1] = cls.name;
+    row[COL['Time slot'] - 1] = slot.label;
+    row[COL['Status'] - 1] = 'Awaiting payment';
+    row[COL['Paid'] - 1] = false;
+    row[COL['Payment due by'] - 1] = due;
+    row[COL['Child first name'] - 1] = data.childName;
+    row[COL['Child birthday'] - 1] = data.childBirthday;
+    row[COL['Age at first class'] - 1] = ageOn_(data.childBirthday, cls.firstClass);
+    row[COL['Experience with Korean'] - 1] = data.koreanExperience;
+    row[COL['Allergies / notes'] - 1] = data.notes || '';
+    row[COL['Parent name'] - 1] = data.parentName;
+    row[COL['Phone'] - 1] = "'" + data.phone;
+    row[COL['Email'] - 1] = data.email;
+    row[COL['Home address'] - 1] = data.address;
+    row[COL['Heard about us'] - 1] = data.heard || '';
+    row[COL['Waiver signed by'] - 1] = data.signature;
+    row[COL['Waiver version'] - 1] = SETTINGS.waiverVersion;
+    row[COL['Waiver signed at'] - 1] = now;
+    row[COL['Waiver expires'] - 1] = expires;
+    row[COL['Privacy agreed'] - 1] = 'Yes';
+    row[COL['Paid email sent'] - 1] = '';
+    row[COL['Class ID'] - 1] = data.classId;
+    row[COL['Slot ID'] - 1] = data.slot;
+    // Keep text typed by parents as plain text, never as a formula.
+    row = row.map(function (v) { return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v; });
+
+    sheet.appendRow(row);
+    sheet.getRange(sheet.getLastRow(), COL['Paid']).insertCheckboxes();
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+
+  try { sendParentEmail_(data, cls, slot); } catch (err) { console.error(err); }
+  try { sendNotifyEmail_(data, cls, slot); } catch (err) { console.error(err); }
+
+  return json_({ ok: true });
+}
+
+// ---------- Paid checkbox: send a "spot confirmed" email ----------
+
+/** Installed by setup(). Runs when someone ticks the Paid box. */
+function onPaidEdit(e) {
+  var range = e.range;
+  var sheet = range.getSheet();
+  if (sheet.getName() !== SHEET_NAME || range.getColumn() !== COL['Paid'] || range.getRow() < 2) return;
+  if (e.value !== 'TRUE') return;
+  var r = range.getRow();
+  var vals = sheet.getRange(r, 1, 1, HEADERS.length).getValues()[0];
+  sheet.getRange(r, COL['Status']).setValue('Confirmed');
+  if (vals[COL['Paid email sent'] - 1]) return;
+  var html = card_(
+    '<p>Hi ' + esc_(vals[COL['Parent name'] - 1]) + ',</p>' +
+    '<p>We received your e-Transfer. <b>' + esc_(vals[COL['Child first name'] - 1]) + '’s spot is confirmed</b> for ' +
+    esc_(vals[COL['Class'] - 1]) + ', ' + esc_(vals[COL['Time slot'] - 1]) + '.</p>' +
+    '<p>See you soon at ' + esc_(SETTINGS.address) + '. Please bring socks for everyone.</p>' +
+    '<p>Questions? Just reply to this email.</p><p>' + SETTINGS.businessName + '</p>');
+  MailApp.sendEmail({
+    to: vals[COL['Email'] - 1],
+    replyTo: SETTINGS.etransferEmail,
+    name: SETTINGS.businessName,
+    subject: 'Your spot is confirmed: ' + vals[COL['Class'] - 1],
+    htmlBody: html,
+    body: stripHtml_(html)
+  });
+  sheet.getRange(r, COL['Paid email sent']).setValue(new Date());
+}
+
+// ---------- One-time setup ----------
+
+/** Run once from the Apps Script editor. Creates the tab and the Paid trigger. */
+function setup() {
+  var sheet = sheet_();
+  sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#CDEBDC');
+  sheet.setFrozenRows(1);
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'onPaidEdit') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('onPaidEdit').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
+  MailApp.getRemainingDailyQuota(); // asks for the email permission now
+  console.log('Setup done. Now deploy as a web app.');
+}
+
+// ---------- Helpers ----------
+
+function validate_(d) {
+  var cls = CLASSES[d.classId];
+  if (!cls) return 'This class is not taking sign-ups.';
+  if (!cls.slots[d.slot]) return 'Please pick a class time.';
+  var need = ['childName', 'childBirthday', 'koreanExperience', 'parentName', 'phone', 'address', 'email', 'signature'];
+  for (var i = 0; i < need.length; i++) {
+    if (!d[need[i]] || String(d[need[i]]).trim() === '') return 'Please fill in every required field.';
+    d[need[i]] = String(d[need[i]]).trim().slice(0, 300);
+  }
+  d.notes = String(d.notes || '').slice(0, 1000);
+  d.heard = String(d.heard || '').slice(0, 60);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return 'Please check your email address.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.childBirthday)) return 'Please check your child’s birthday.';
+  if (String(d.phone).replace(/\D/g, '').length < 10) return 'Please check your phone number.';
+  if (d.waiverAgreed !== 'yes') return 'Please read and agree to the waiver.';
+  if (d.privacyAgreed !== 'yes') return 'Please agree to the privacy note.';
+  return '';
+}
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+}
+
+function activeRows_(sheet, classId) {
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+  return sheet.getRange(2, 1, last - 1, HEADERS.length).getValues().filter(function (r) {
+    return r[COL['Class ID'] - 1] === classId && r[COL['Status'] - 1] !== 'Cancelled';
+  });
+}
+
+function slotStatus_(classId) {
+  var cls = CLASSES[classId];
+  var rows = activeRows_(sheet_(), classId);
+  var out = {};
+  Object.keys(cls.slots).forEach(function (id) {
+    var taken = rows.filter(function (r) { return r[COL['Slot ID'] - 1] === id; }).length;
+    out[id] = { full: taken >= cls.slots[id].capacity };
+  });
+  return out;
+}
+
+function ageOn_(birthday, onDate) {
+  var b = new Date(birthday + 'T12:00:00'), d = new Date(onDate + 'T12:00:00');
+  var age = d.getFullYear() - b.getFullYear();
+  if (d.getMonth() < b.getMonth() || (d.getMonth() === b.getMonth() && d.getDate() < b.getDate())) age--;
+  return age;
+}
+
+function sendParentEmail_(d, cls, slot) {
+  var html = card_(
+    '<p>Hi ' + esc_(d.parentName) + ',</p>' +
+    '<p>Thank you for signing up <b>' + esc_(d.childName) + '</b> for ' + esc_(cls.name) + ', ' +
+    esc_(cls.dates) + ', at <b>' + esc_(slot.label) + '</b>.</p>' +
+    '<div style="background:#CDEBDC;border-radius:16px;padding:16px 20px;margin:16px 0">' +
+    '<p style="margin:0 0 8px;font-weight:800">To hold the spot, please send $' + cls.price + ' by Interac e-Transfer within ' + SETTINGS.paymentHours + ' hours:</p>' +
+    '<p style="margin:0">Send to: <b>' + SETTINGS.etransferEmail + '</b><br>Amount: <b>$' + cls.price + '</b><br>' +
+    'Message: <b>' + esc_(d.childName) + ', ' + esc_(slot.label) + '</b></p></div>' +
+    '<p>We’ll email you once payment arrives. Your spot is confirmed at that point.</p>' +
+    '<p>Where: ' + esc_(SETTINGS.address) + '</p>' +
+    '<p>Questions? Just reply to this email.</p><p>' + SETTINGS.businessName + '</p>');
+  MailApp.sendEmail({
+    to: d.email,
+    replyTo: SETTINGS.etransferEmail,
+    name: SETTINGS.businessName,
+    subject: 'You’re signed up for ' + cls.name + ' at ' + SETTINGS.businessName,
+    htmlBody: html,
+    body: stripHtml_(html)
+  });
+}
+
+function sendNotifyEmail_(d, cls, slot) {
+  var lines = [
+    ['Class', cls.name + ', ' + slot.label],
+    ['Child', d.childName + ' (born ' + d.childBirthday + ')'],
+    ['Korean', d.koreanExperience],
+    ['Allergies / notes', d.notes || '-'],
+    ['Parent', d.parentName],
+    ['Phone', d.phone],
+    ['Email', d.email],
+    ['Address', d.address],
+    ['Heard about us', d.heard || '-'],
+    ['Waiver signed by', d.signature]
+  ];
+  var html = '<p>New sign-up. Payment is due within ' + SETTINGS.paymentHours + ' hours. Tick Paid in the Sheet when the e-Transfer arrives.</p><table>' +
+    lines.map(function (l) { return '<tr><td style="padding:2px 12px 2px 0;color:#6A5866">' + l[0] + '</td><td><b>' + esc_(l[1]) + '</b></td></tr>'; }).join('') +
+    '</table><p><a href="' + SpreadsheetApp.getActive().getUrl() + '">Open the sign-up Sheet</a></p>';
+  MailApp.sendEmail({
+    to: SETTINGS.notifyEmail,
+    replyTo: d.email,
+    name: SETTINGS.businessName + ' sign-ups',
+    subject: 'New sign-up: ' + d.childName + ', ' + cls.name + ' ' + slot.label,
+    htmlBody: html,
+    body: stripHtml_(html)
+  });
+}
+
+function card_(inner) {
+  return '<div style="font-family:Nunito,Arial,sans-serif;color:#2C2230;background:#FBF6F1;padding:24px">' +
+    '<div style="max-width:560px;margin:0 auto;background:#fff;border:2px solid #EADDE4;border-radius:24px;padding:24px 28px;font-size:16px;line-height:1.55">' +
+    '<p style="font-family:Fredoka,Arial,sans-serif;font-weight:600;font-size:26px;line-height:.9;margin:0 0 16px">kencha<br>house</p>' +
+    inner + '</div></div>';
+}
+
+function esc_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function stripHtml_(h) {
+  return h.replace(/<br>/g, '\n').replace(/<\/(p|div|tr)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
