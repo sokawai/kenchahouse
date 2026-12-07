@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign up · Korean Language Class · Kencha House</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="../../kencha.css">
+<link rel="stylesheet" href="../signup.css">
+</head>
+<body class="kh">
+<!-- Private sign-up page: not in the site menu and hidden from search engines (noindex).
+     Linked only from this class's "Save a spot" button. -->
+<header class="kh-header">
+  <div class="kh-container kh-header__in">
+    <a class="kh-logo" href="../../" aria-label="Kencha House home"><svg class="kh-logo__mark" viewBox="0 0 190 236" aria-hidden="true"><path d="M22 236 Q0 236 0 214 V95 A95 95 0 0 1 190 95 V214 Q190 236 168 236 H132 V169 A37 37 0 0 0 58 169 V236 Z"/></svg><span>kencha<br>house</span></a>
+    <span class="kh-tag kh-tag--play" style="margin-left:auto">Class sign-up</span>
+  </div>
+</header>
+
+<main class="kh-section">
+<div class="kh-container">
+
+<div id="signup" class="su-wrap">
+  <aside class="su-aside">
+    <span class="kh-eyebrow">Class sign-up</span>
+    <h1 class="kh-h1" style="font-size:clamp(36px,5vw,48px)">Korean Language Class</h1>
+    <p class="kh-lead">One playful hour of songs, stories and games. No Korean experience needed.</p>
+    <dl class="su-facts">
+      <div><dt>When</dt><dd>Saturdays, Jan 9 to Feb 13, 2027</dd></div>
+      <div><dt>Ages</dt><dd>3 to 5</dd></div>
+      <div><dt>Price</dt><dd>$270 for 6 weeks</dd></div>
+      <div><dt>Where</dt><dd>222 Finch Ave W, Suite 105<br>North York, ON M2R 1M6</dd></div>
+    </dl>
+    <div class="su-box">
+      <h2>How payment works</h2>
+      <ol>
+        <li>Sign up with this form.</li>
+        <li>Check your email for the e-Transfer details.</li>
+        <li>Send $270 to kenchahouse@gmail.com within 24 hours.</li>
+        <li>We email you when it arrives: your spot is confirmed.</li>
+      </ol>
+    </div>
+  </aside>
+
+  <form id="su-form" class="su-form" novalidate>
+    <input type="hidden" name="classId" value="korean-language-class">
+    <div class="su-hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+    <fieldset>
+      <legend>1 · Pick a time</legend>
+      <div class="su-slots">
+        <label class="su-slot"><input type="radio" name="slot" value="9:15" required><span><b>9:15 to 10:15 AM</b><small data-status="9:15">Spots open</small></span></label>
+        <label class="su-slot"><input type="radio" name="slot" value="11:30" required><span><b>11:30 AM to 12:30 PM</b><small data-status="11:30">Spots open</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · Your child</legend>
+      <div class="su-row">
+        <div class="su-f"><label for="childName">Child's first name</label><input id="childName" name="childName" type="text" required maxlength="60" autocomplete="off"></div>
+        <div class="su-f"><label for="childBirthday">Child's birthday</label><input id="childBirthday" name="childBirthday" type="date" required min="2020-01-01" max="2024-12-31"></div>
+      </div>
+      <div class="su-f"><label for="korean">Your child's experience with Korean</label>
+        <select id="korean" name="koreanExperience" required>
+          <option value="">Choose one</option>
+          <option>New to Korean</option>
+          <option>Hears some Korean at home</option>
+          <option>Understands some Korean</option>
+          <option>Speaks some Korean</option>
+          <option>Speaks Korean at home</option>
+        </select>
+        <p class="su-hint">Every level is welcome. This helps the teacher plan.</p>
+      </div>
+      <div class="su-f"><label for="notes">Allergies or anything we should know <span class="su-hint">(optional)</span></label><textarea id="notes" name="notes" rows="2" maxlength="1000" placeholder="Food allergies, medical needs, things that help your child feel at home"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3 · Parent info</legend>
+      <div class="su-row">
+        <div class="su-f"><label for="parentName">Parent or guardian name</label><input id="parentName" name="parentName" type="text" required maxlength="100" autocomplete="name"></div>
+        <div class="su-f"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="416 555 0123"></div>
+      </div>
+      <div class="su-f"><label for="address">Home address</label><input id="address" name="address" type="text" required maxlength="200" autocomplete="street-address" placeholder="Street, unit, city, postal code"></div>
+      <div class="su-f"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="We'll send the e-Transfer details here"></div>
+      <div class="su-f"><label for="heard">How did you hear about us? <span class="su-hint">(optional)</span></label>
+        <select id="heard" name="heard"><option value="">Choose one</option><option>Instagram</option><option>A friend</option><option>Walked by</option><option>Google</option><option>Other</option></select>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>4 · Waiver</legend>
+      <div class="su-waiver" tabindex="0" role="region" aria-label="Kencha House waiver text">
+<h3>Kencha House Baby Play Cafe + Class Waiver</h3>
+<p>Please complete this form to allow your child to participate in Kencha House activities, including indoor play, drop-in play sessions, guided play classes, and Korean language classes, and to acknowledge the waiver of liability.</p>
+<p>To ensure the safety and enjoyment of all guests, Kencha House requires that a waiver be signed before entering or participating in any facility activities or programs.</p>
+<p>By signing this waiver, you acknowledge and accept the risks associated with play-based activities, structured classes, and group learning environments, and agree to the terms and conditions outlined below.</p>
+<p>Thank you for your cooperation and understanding.</p>
+<p>In consideration of Kencha House at 105–222 Finch Ave W, North York, ON M2R 1M6 (the “Facility”), granting access to the below-named child(ren) (each a “Child,” collectively the “Children”) to participate in open play sessions, drop-in play, guided play classes, birthday events, photoshoot rentals, and Korean language classes (collectively the “Activities”), under the supervision of the undersigned parent or guardian, visitor, or supervising adult (the “Participant”), I hereby agree as follows:</p>
+<h4>1. Parental Responsibility</h4><p>I represent that I am the parent or legal guardian of the Child/Children and accept full responsibility for their supervision at all times while in the Facility or participating in Activities.</p>
+<h4>2. Assumption of Risk</h4><p>I understand that indoor play, group classes, and structured learning activities (including Korean language classes and guided play classes) involve inherent risks including but not limited to falls, collisions, emotional distress, or misuse of materials. I voluntarily assume all risks on behalf of myself and my Child/Children.</p>
+<h4>3. Acceptance of Rules</h4><p>I agree to follow and ensure my Child/Children follow all Kencha House rules. Failure to comply may result in removal without refund.</p>
+<h4>4. Release and Indemnity</h4><p>I release Kencha House, its owners, staff, contractors, and representatives from any claims, liabilities, or damages arising from participation in Activities, including injury, loss, theft, or illness, whether caused by negligence or otherwise.</p>
+<h4>5. Emergency Medical Authorization</h4><p>I authorize Kencha House to obtain emergency medical treatment for my Child/Children if necessary and release them from liability for any related costs.</p>
+<h4>6. Health and Fitness</h4><p>I confirm my Child/Children are physically and medically fit to participate in all Activities, including play sessions and structured classes.</p>
+<h4>7. Waiver Duration (6 Months)</h4><p>This waiver remains valid for six (6) months from the date of signing and applies to all visits, drop-in play sessions, guided play classes, and Korean language classes within that period.</p>
+<h4>8. Refusal of Entry</h4><p>I understand that failure to sign this waiver will result in denial of entry or participation in any Activity.</p>
+<h4>9. Health and Safety Guidelines</h4><p>I agree to follow all health and safety protocols. Kencha House reserves the right to refuse entry or remove any guest who does not comply.</p>
+<h4>10. Behaviour and Conduct</h4><p>I agree to ensure my Child/Children behave safely and respectfully. Unsafe, aggressive, or disruptive behaviour may result in removal without refund.</p>
+<h4>11. Acknowledgment of Activity Risks</h4><p>I acknowledge that play equipment, structured group classes, and learning activities carry inherent risks, which I accept on behalf of my Child/Children.</p>
+<h4>12. Digital Signature</h4><p>I agree that electronic signatures are legally binding and that Kencha House may store this waiver securely.</p>
+<h4>13. Evacuation Responsibility</h4><p>In an emergency, I am responsible for following staff instructions and assisting my Child/Children in evacuation.</p>
+<h4>Kencha House Facility Rules</h4>
+<ol><li>All children must be supervised by a responsible adult (16 years or older).</li><li>All guests must remove shoes.</li><li>Food and drinks must be consumed only in designated areas.</li><li>No outside food or beverages in the play area unless approved for events or classes.</li><li>Toys and materials must remain in designated play or class areas.</li><li>Kencha House is not responsible for lost or stolen items.</li><li>Strollers are not permitted in the play or class area.</li></ol>
+      </div>
+      <label class="su-chk"><input type="checkbox" name="waiverAgreed" value="yes" required><span>I have read and agree to the Kencha House waiver and facility rules.</span></label>
+      <div class="su-row">
+        <div class="su-f"><label for="signature">Parent or guardian full name (typed signature)</label><input id="signature" name="signature" type="text" required maxlength="100" style="font-family:var(--kh-font-display);font-size:18px"></div>
+        <div class="su-f" style="flex:0 1 180px"><label for="signedOn">Date</label><input id="signedOn" type="text" readonly style="background:var(--kh-linen)"></div>
+      </div>
+      <label class="su-chk"><input type="checkbox" name="privacyAgreed" value="yes" required><span>I agree to the <a href="#privacy">privacy note</a>.</span></label>
+    </fieldset>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p id="su-error" class="su-msg su-msg--err" role="alert" hidden></p>
+      <button class="kh-btn kh-btn--primary su-submit" type="submit" style="min-height:56px;font-size:18px">Sign up and get payment details</button>
+      <p id="privacy" class="su-hint">Your details go only to Kencha House (the owner and your child's teacher). We keep them as class records, never share or sell them, and will remove them if you ask: email kenchahouse@gmail.com.</p>
+    </div>
+  </form>
+</div>
+
+<section id="done" class="su-done" hidden aria-live="polite">
+  <span class="su-tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+  <h1 class="kh-h1" style="font-size:clamp(34px,5vw,44px)">You're signed up!</h1>
+  <p class="kh-lead">We've saved a spot in the <span id="done-slot"></span> class and emailed you the details.</p>
+  <dl class="su-facts">
+    <div><dt>Send to</dt><dd>kenchahouse@gmail.com</dd></div>
+    <div><dt>Amount</dt><dd>$270</dd></div>
+    <div><dt>Message</dt><dd>Your child's name and class time</dd></div>
+    <div><dt>Send by</dt><dd>Within 24 hours</dd></div>
+  </dl>
+  <p class="su-hint">Your spot is confirmed once payment arrives. Didn't get the email? Check your spam folder, or write to kenchahouse@gmail.com.</p>
+  <a class="kh-btn kh-btn--ghost" href="../../">Back to Kencha House</a>
+</section>
+
+</div>
+</main>
+
+<script src="../signup-config.js"></script>
+<script src="../signup.js"></script>
+</body></html>
