@@ -45,6 +45,14 @@
     .then(function (data) { if (data && data.slots) markFull(data.slots); })
     .catch(function () { /* the server still checks on submit */ });
 
+  var copyBtn = document.getElementById('copy-email');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    var done = function () { copyBtn.textContent = 'Copied! Now open your bank app'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText('kenchahouse@gmail.com').then(done, function () { copyBtn.textContent = 'kenchahouse@gmail.com'; });
+    } else { copyBtn.textContent = 'kenchahouse@gmail.com'; }
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     errorBox.hidden = true;
@@ -71,7 +79,13 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok) {
-          document.getElementById('done-slot').textContent = slotLabel;
+          var due = new Date(Date.now() + 24 * 3600 * 1000);
+          var dueText = due.toLocaleString('en-CA', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          var childFull = data.childName + ' ' + (data.childLastName || '');
+          var fills = { child: data.childName, slot: slotLabel, due: dueText, message: childFull.trim() + ', ' + slotLabel };
+          Object.keys(fills).forEach(function (k) {
+            document.querySelectorAll('[data-fill="' + k + '"]').forEach(function (el) { el.textContent = fills[k]; });
+          });
           document.getElementById('signup').hidden = true;
           var done = document.getElementById('done');
           done.hidden = false;
