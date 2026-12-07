@@ -46,7 +46,7 @@ var HEADERS = [
   'Child first name', 'Child birthday', 'Age at first class', 'Experience with Korean', 'Allergies / notes',
   'Parent name', 'Phone', 'Email', 'Home address', 'Heard about us',
   'Waiver signed by', 'Waiver version', 'Waiver signed at', 'Waiver expires',
-  'Privacy agreed', 'Paid email sent', 'Class ID', 'Slot ID'
+  'Privacy agreed', 'Paid email sent', 'Class ID', 'Slot ID', 'Child last name'
 ];
 var COL = {}; HEADERS.forEach(function (h, i) { COL[h] = i + 1; });
 
@@ -125,6 +125,7 @@ function doPost(e) {
     row[COL['Paid email sent'] - 1] = '';
     row[COL['Class ID'] - 1] = data.classId;
     row[COL['Slot ID'] - 1] = data.slot;
+    row[COL['Child last name'] - 1] = data.childLastName;
     // Keep text typed by parents as plain text, never as a formula.
     row = row.map(function (v) { return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v; });
 
@@ -155,7 +156,7 @@ function onPaidEdit(e) {
   if (vals[COL['Paid email sent'] - 1]) return;
   var html = card_(
     '<p>Hi ' + esc_(vals[COL['Parent name'] - 1]) + ',</p>' +
-    '<p>We received your e-Transfer. <b>' + esc_(vals[COL['Child first name'] - 1]) + '’s spot is confirmed</b> for ' +
+    '<p>We received your e-Transfer. <b>' + esc_((vals[COL['Child first name'] - 1] + ' ' + (vals[COL['Child last name'] - 1] || '')).trim()) + '’s spot is confirmed</b> for ' +
     esc_(vals[COL['Class'] - 1]) + ', ' + esc_(vals[COL['Time slot'] - 1]) + '.</p>' +
     '<p>See you soon at ' + esc_(SETTINGS.address) + '. Please bring socks for everyone.</p>' +
     '<p>Questions? Just reply to this email.</p><p>' + SETTINGS.businessName + '</p>');
@@ -196,6 +197,7 @@ function validate_(d) {
     if (!d[need[i]] || String(d[need[i]]).trim() === '') return 'Please fill in every required field.';
     d[need[i]] = String(d[need[i]]).trim().slice(0, 300);
   }
+  d.childLastName = String(d.childLastName || '').trim().slice(0, 60);
   d.notes = String(d.notes || '').slice(0, 1000);
   d.heard = String(d.heard || '').slice(0, 60);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return 'Please check your email address.';
@@ -208,7 +210,13 @@ function validate_(d) {
 
 function sheet_() {
   var ss = SpreadsheetApp.getActive();
-  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  // Add any new column headings (for example after a script update).
+  var have = sh.getLastColumn();
+  if (have < HEADERS.length) {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#CDEBDC');
+  }
+  return sh;
 }
 
 function activeRows_(sheet, classId) {
@@ -238,14 +246,17 @@ function ageOn_(birthday, onDate) {
 }
 
 function sendParentEmail_(d, cls, slot) {
+  var child = (d.childName + ' ' + d.childLastName).trim();
+  var due = Utilities.formatDate(new Date(Date.now() + SETTINGS.paymentHours * 3600 * 1000), 'America/Toronto', "EEE, MMM d 'at' h:mm a");
   var html = card_(
     '<p>Hi ' + esc_(d.parentName) + ',</p>' +
     '<p>Thank you for signing up <b>' + esc_(d.childName) + '</b> for ' + esc_(cls.name) + ', ' +
     esc_(cls.dates) + ', at <b>' + esc_(slot.label) + '</b>.</p>' +
+    '<p style="background:#FFD97A;border:2px solid #2C2230;border-radius:12px;padding:10px 14px;font-weight:800">Your spot is not confirmed yet. Please send your e-Transfer by ' + esc_(due) + ' to hold it.</p>' +
     '<div style="background:#CDEBDC;border-radius:16px;padding:16px 20px;margin:16px 0">' +
     '<p style="margin:0 0 8px;font-weight:800">To hold the spot, please send $' + cls.price + ' by Interac e-Transfer within ' + SETTINGS.paymentHours + ' hours:</p>' +
     '<p style="margin:0">Send to: <b>' + SETTINGS.etransferEmail + '</b><br>Amount: <b>$' + cls.price + '</b><br>' +
-    'Message: <b>' + esc_(d.childName) + ', ' + esc_(slot.label) + '</b></p></div>' +
+    'Message: <b>' + esc_(child) + ', ' + esc_(slot.label) + '</b></p></div>' +
     '<p>We’ll email you once payment arrives. Your spot is confirmed at that point.</p>' +
     '<p>Where: ' + esc_(SETTINGS.address) + '</p>' +
     '<p>Questions? Just reply to this email.</p><p>' + SETTINGS.businessName + '</p>');
@@ -253,7 +264,7 @@ function sendParentEmail_(d, cls, slot) {
     to: d.email,
     replyTo: SETTINGS.etransferEmail,
     name: SETTINGS.businessName,
-    subject: 'You’re signed up for ' + cls.name + ' at ' + SETTINGS.businessName,
+    subject: 'Action needed: send your e-Transfer to hold ' + d.childName + '’s spot',
     htmlBody: html,
     body: stripHtml_(html)
   });
@@ -262,7 +273,7 @@ function sendParentEmail_(d, cls, slot) {
 function sendNotifyEmail_(d, cls, slot) {
   var lines = [
     ['Class', cls.name + ', ' + slot.label],
-    ['Child', d.childName + ' (born ' + d.childBirthday + ')'],
+    ['Child', (d.childName + ' ' + d.childLastName).trim() + ' (born ' + d.childBirthday + ')'],
     ['Korean', d.koreanExperience],
     ['Allergies / notes', d.notes || '-'],
     ['Parent', d.parentName],
@@ -279,7 +290,7 @@ function sendNotifyEmail_(d, cls, slot) {
     to: SETTINGS.notifyEmail,
     replyTo: d.email,
     name: SETTINGS.businessName + ' sign-ups',
-    subject: 'New sign-up: ' + d.childName + ', ' + cls.name + ' ' + slot.label,
+    subject: 'New sign-up: ' + (d.childName + ' ' + d.childLastName).trim() + ', ' + cls.name + ' ' + slot.label,
     htmlBody: html,
     body: stripHtml_(html)
   });

@@ -59,6 +59,9 @@
       <legend>2 · Your child</legend>
       <div class="su-row">
         <div class="su-f"><label for="childName">Child's first name</label><input id="childName" name="childName" type="text" required maxlength="60" autocomplete="off"></div>
+        <div class="su-f"><label for="childLastName">Child's last name</label><input id="childLastName" name="childLastName" type="text" required maxlength="60" autocomplete="off"></div>
+      </div>
+      <div class="su-row">
         <div class="su-f"><label for="childBirthday">Child's birthday</label><input id="childBirthday" name="childBirthday" type="date" required min="2020-01-01" max="2024-12-31"></div>
       </div>
       <div class="su-f"><label for="korean">Your child's experience with Korean</label>
@@ -130,17 +133,35 @@
 </div>
 
 <section id="done" class="su-done" hidden aria-live="polite">
-  <span class="su-tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-  <h1 class="kh-h1" style="font-size:clamp(34px,5vw,44px)">You're signed up!</h1>
-  <p class="kh-lead">We've saved a spot in the <span id="done-slot"></span> class and emailed you the details.</p>
-  <dl class="su-facts">
-    <div><dt>Send to</dt><dd>kenchahouse@gmail.com</dd></div>
-    <div><dt>Amount</dt><dd>$270</dd></div>
-    <div><dt>Message</dt><dd>Your child's name and class time</dd></div>
-    <div><dt>Send by</dt><dd>Within 24 hours</dd></div>
-  </dl>
-  <p class="su-hint">Your spot is confirmed once payment arrives. Didn't get the email? Check your spam folder, or write to kenchahouse@gmail.com.</p>
-  <a class="kh-btn kh-btn--ghost" href="../../">Back to Kencha House</a>
+  <div class="su-done__head">
+    <span class="su-pill">One more step</span>
+    <h1 class="kh-h1" style="font-size:clamp(32px,5vw,44px)">Almost there! Send your e-Transfer to hold the spot.</h1>
+    <p class="kh-lead">We've held a spot for <span data-fill="child"></span> in the <span data-fill="slot"></span> class, but <strong>it isn't confirmed until your payment arrives.</strong> Please pay within 24 hours to keep it.</p>
+  </div>
+  <ol class="su-steps">
+    <li class="su-step su-step--done">
+      <span class="su-num" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span><b>Sign up</b><span class="su-hint">Done. Check your email for a copy.</span></span>
+    </li>
+    <li class="su-step su-step--now">
+      <div class="su-step__top">
+        <span class="su-num" aria-hidden="true">2</span>
+        <span><b>Send $270 by Interac e-Transfer now</b><span class="su-due">Due by <span data-fill="due"></span></span></span>
+      </div>
+      <dl class="su-pay">
+        <div><dt>Send to</dt><dd>kenchahouse@gmail.com</dd></div>
+        <div><dt>Amount</dt><dd>$270.00</dd></div>
+        <div><dt>Message</dt><dd data-fill="message"></dd></div>
+      </dl>
+      <button id="copy-email" class="kh-btn kh-btn--primary" type="button" style="min-height:56px;font-size:18px;width:100%">Copy e-Transfer email</button>
+      <p class="su-hint" style="color:var(--kh-forest)">In your bank app, choose Interac e-Transfer, paste the email, enter $270 and the message above.</p>
+    </li>
+    <li class="su-step su-step--later">
+      <span class="su-num" aria-hidden="true">3</span>
+      <span><b>Spot confirmed</b><span class="su-hint">We email you as soon as your payment arrives.</span></span>
+    </li>
+  </ol>
+  <p class="su-hint">Didn't get the sign-up email? Check your spam folder, or write to kenchahouse@gmail.com.</p>
 </section>
 
 </div>
