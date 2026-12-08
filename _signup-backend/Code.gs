@@ -11,6 +11,9 @@
  *   3. Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).
  *   4. Paste the web app URL into signup/signup-config.js on the website.
  *
+ * Unsubscribes from kenchahouse.ca/unsubscribe/ also come here and go to the
+ * "Unsubscribes" tab (created on the first one).
+ *
  * To add a new class later: add an entry to CLASSES below, then
  * Deploy > Manage deployments > Edit > Version: New version.
  */
@@ -70,6 +73,8 @@ function doPost(e) {
   // Spam checks. Bots get a quiet "ok" so they learn nothing.
   if (data.website) return json_({ ok: true });
   if (!(Number(data.elapsedMs) >= SETTINGS.minSecondsOnPage * 1000)) return json_({ ok: true });
+
+  if (data.action === 'unsubscribe') return unsubscribe_(data);
 
   var problem = validate_(data);
   if (problem) return json_({ ok: false, message: problem });
@@ -142,6 +147,49 @@ function doPost(e) {
   return json_({ ok: true });
 }
 
+// ---------- Unsubscribe (from kenchahouse.ca/unsubscribe/) ----------
+
+var UNSUB_SHEET = 'Unsubscribes';
+var UNSUB_HEADERS = ['Unsubscribed at', 'Email', 'Reason', 'Removed from list'];
+
+/** Saves an unsubscribe to the "Unsubscribes" tab and tells Kencha House. */
+function unsubscribe_(data) {
+  var email = String(data.email || '').trim().toLowerCase().slice(0, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json_({ ok: false, message: 'Please check your email address.' });
+  var reason = String(data.reason || '').trim().slice(0, 500);
+  if (/^[=+\-@]/.test(reason)) reason = "'" + reason;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var sh = unsubSheet_();
+    sh.appendRow([new Date(), email, reason, false]);
+    sh.getRange(sh.getLastRow(), 4).insertCheckboxes();
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    MailApp.sendEmail({
+      to: SETTINGS.notifyEmail,
+      name: SETTINGS.businessName,
+      subject: 'Unsubscribe: ' + email,
+      body: email + ' asked to stop getting Kencha House emails.' + (reason ? '\n\nReason: ' + reason : '') +
+        '\n\nLeave them out of future emails. Sheet: ' + SpreadsheetApp.getActive().getUrl()
+    });
+  } catch (err) { console.error(err); }
+  return json_({ ok: true });
+}
+
+function unsubSheet_() {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(UNSUB_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(UNSUB_SHEET);
+    sh.getRange(1, 1, 1, UNSUB_HEADERS.length).setValues([UNSUB_HEADERS]).setFontWeight('bold').setBackground('#F1E1EA');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
 // ---------- Paid checkbox: send a "spot confirmed" email ----------
 
 /** Installed by setup(). Runs when someone ticks the Paid box. */
@@ -175,6 +223,7 @@ function onPaidEdit(e) {
 
 /** Run once from the Apps Script editor. Creates the tab and the Paid trigger. */
 function setup() {
+  unsubSheet_();
   var sheet = sheet_();
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#CDEBDC');
   sheet.setFrozenRows(1);
