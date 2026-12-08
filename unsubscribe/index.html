@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unsubscribe · Kencha House</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="../kencha.css">
+<link rel="stylesheet" href="../signup/signup.css">
+<style>
+.un-card{max-width:560px;margin:0 auto;background:#fff;border:2px solid var(--kh-line);border-radius:32px;padding:clamp(24px,5vw,40px);display:flex;flex-direction:column;gap:var(--kh-s4)}
+.un-card h1{font:600 clamp(32px,5vw,44px)/1.05 var(--kh-font-display);margin:0}
+.un-card p{margin:0}
+.un-err{background:var(--kh-blush);border:2px solid var(--kh-plum);border-radius:16px;padding:12px 16px;font-weight:700}
+.un-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body class="kh">
+<!-- Unsubscribe page linked from Kencha House emails. Not in the menu; hidden from search engines. -->
+<header class="kh-header">
+  <div class="kh-container kh-header__in">
+    <a class="kh-logo" href="../" aria-label="Kencha House home"><svg class="kh-logo__mark" viewBox="0 0 190 236" aria-hidden="true"><path d="M22 236 Q0 236 0 214 V95 A95 95 0 0 1 190 95 V214 Q190 236 168 236 H132 V169 A37 37 0 0 0 58 169 V236 Z"/></svg><span>kencha<br>house</span></a>
+  </div>
+</header>
+
+<main class="kh-section">
+<div class="kh-container">
+
+  <form id="unsub" class="un-card" novalidate>
+    <span class="kh-eyebrow">Email preferences</span>
+    <h1>Unsubscribe from Kencha House emails</h1>
+    <p>We're sorry to see you go! Enter the email address you'd like us to stop writing to. We'll take it off our list within a few days.</p>
+    <div class="su-f">
+      <label for="un-email">Email address</label>
+      <input id="un-email" name="email" type="email" autocomplete="email" required>
+    </div>
+    <div class="su-f">
+      <label for="un-reason">Anything you'd like to tell us? <span class="su-hint" style="display:inline">(optional)</span></label>
+      <textarea id="un-reason" name="reason" rows="3" maxlength="500"></textarea>
+    </div>
+    <div class="un-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p id="un-error" class="un-err" role="alert" hidden></p>
+    <div><button id="un-submit" class="kh-btn kh-btn--primary" type="submit">Unsubscribe</button></div>
+    <p class="su-hint">Signed up for a class? You'll still get emails about that class, like payment and spot confirmations.</p>
+  </form>
+
+  <div id="un-done" class="un-card" hidden>
+    <span class="kh-eyebrow">All set</span>
+    <h1>You're unsubscribed</h1>
+    <p><b data-fill="email"></b> won't get Kencha House emails anymore. Thank you for being part of our community, and you're always welcome back.</p>
+    <p>Changed your mind? Write to <a href="mailto:kenchahouse@gmail.com">kenchahouse@gmail.com</a> or follow us on <a href="https://www.instagram.com/kenchahouse/">Instagram</a>.</p>
+    <div><a class="kh-btn kh-btn--ghost" href="../">Back to kenchahouse.ca</a></div>
+  </div>
+
+</div>
+</main>
+
+<script src="../signup/signup-config.js"></script>
+<script>
+(function () {
+  var endpoint = (window.KH_SIGNUP_ENDPOINT || '').trim();
+  var form = document.getElementById('unsub');
+  var email = document.getElementById('un-email');
+  var err = document.getElementById('un-error');
+  var btn = document.getElementById('un-submit');
+  var loadedAt = Date.now();
+  var q = new URLSearchParams(location.search).get('email');
+  if (q) email.value = q;
+
+  function fail(msg) { err.textContent = msg; err.hidden = false; }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    var addr = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addr)) { fail('Please check your email address.'); email.focus(); return; }
+    if (!endpoint) { fail('This page is not working right now. Please email kenchahouse@gmail.com and we will take you off the list.'); return; }
+    var data = {
+      action: 'unsubscribe',
+      email: addr,
+      reason: form.reason.value.trim(),
+      website: form.website.value,
+      elapsedMs: Date.now() - loadedAt
+    };
+    btn.disabled = true; btn.textContent = 'Unsubscribing…';
+    // text/plain keeps this a "simple" request, which Apps Script accepts without a CORS preflight.
+    fetch(endpoint, { method: 'POST', body: JSON.stringify(data) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) {
+          document.querySelector('[data-fill="email"]').textContent = addr;
+          form.hidden = true;
+          document.getElementById('un-done').hidden = false;
+          return;
+        }
+        fail((res && res.message) || 'Something went wrong. Please try again, or email kenchahouse@gmail.com.');
+      })
+      .catch(function () { fail('We could not reach our system. Please try again in a minute, or email kenchahouse@gmail.com.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Unsubscribe'; });
+  });
+})();
+</script>
+</body></html>
