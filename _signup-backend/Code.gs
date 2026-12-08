@@ -204,7 +204,8 @@ function setupUnsubscribes() {
 
 // ---------- Paid checkbox: send a "spot confirmed" email ----------
 
-/** Installed by setup(). Runs when someone ticks the Paid box. */
+/** Installed by setup(). Runs when someone ticks the Paid box: marks the row Confirmed and puts a
+ *  "spot confirmed" email in Gmail Drafts for you to send. */
 function onPaidEdit(e) {
   var range = e.range;
   var sheet = range.getSheet();
@@ -222,14 +223,11 @@ function onPaidEdit(e) {
     firstDay: cls.firstClass ? niceDate_(cls.firstClass) : '',
     dates: cls.dates || ''
   });
-  MailApp.sendEmail({
-    to: vals[COL['Email'] - 1],
-    replyTo: SETTINGS.etransferEmail,
-    name: CONFIRM.senderName,
-    subject: 'You’re confirmed! ' + vals[COL['Class'] - 1] + (cls.firstClass ? ' starts ' + niceDate_(cls.firstClass) : ''),
-    htmlBody: html,
-    body: stripHtml_(html)
-  });
+  // Makes a Gmail DRAFT (not sent) in this script's account, so Kay can check it and press Send.
+  GmailApp.createDraft(vals[COL['Email'] - 1],
+    "You're confirmed! " + vals[COL['Class'] - 1] + (cls.firstClass ? ' starts ' + niceDate_(cls.firstClass) : ''),
+    stripHtml_(html),
+    { htmlBody: html, name: CONFIRM.senderName, replyTo: SETTINGS.etransferEmail });
   sheet.getRange(r, COL['Paid email sent']).setValue(new Date());
 }
 
@@ -245,6 +243,7 @@ function setup() {
   });
   ScriptApp.newTrigger('onPaidEdit').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
   MailApp.getRemainingDailyQuota(); // asks for the email permission now
+  GmailApp.getDrafts();              // and for Gmail drafts
   console.log('Setup done. Now deploy as a web app.');
 }
 
@@ -453,12 +452,13 @@ function confirmEmailHtml_(o) {
   '</table></td></tr></table></body></html>';
 }
 
-/** Run from the editor to email yourself a sample of the "spot confirmed" email. */
-function sendConfirmTest() {
+/** Run from the editor to put a sample "spot confirmed" email in your Gmail Drafts. */
+function draftConfirmTest() {
   var id = Object.keys(CLASSES)[0], cls = CLASSES[id], slotId = Object.keys(cls.slots)[0];
   var html = confirmEmailHtml_({ child: 'Sample', className: cls.name, slot: cls.slots[slotId].label, firstDay: niceDate_(cls.firstClass), dates: cls.dates });
-  MailApp.sendEmail({ to: SETTINGS.notifyEmail, name: CONFIRM.senderName, subject: '[TEST] You’re confirmed! ' + cls.name + ' starts ' + niceDate_(cls.firstClass), htmlBody: html, body: stripHtml_(html) });
-  console.log('Test sent to ' + SETTINGS.notifyEmail);
+  GmailApp.createDraft(SETTINGS.notifyEmail, "[TEST] You're confirmed! " + cls.name + ' starts ' + niceDate_(cls.firstClass),
+    stripHtml_(html), { htmlBody: html, name: CONFIRM.senderName, replyTo: SETTINGS.etransferEmail });
+  console.log('Sample draft created. Open Gmail > Drafts.');
 }
 
 function card_(inner) {
