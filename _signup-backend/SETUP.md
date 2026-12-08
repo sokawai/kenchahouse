@@ -62,6 +62,7 @@ Paid tick sends 1, so that covers about 30 to 50 sign-ups a day.
 
 ## Unsubscribes
 Parents can unsubscribe from Kencha House emails at **kenchahouse.ca/unsubscribe/** (linked
-in every email footer). Each one is saved to the **Unsubscribes** tab of this Sheet, and you
-get an email about it. Before sending a parent email, leave out everyone on that tab, then tick
-**Removed from list**. Running `setup()` again creates the tab right away if you want to see it.
+in every email footer). Each one is saved to a separate Google Sheet, **Kencha House
+Unsubscribes**, and you get an email about it. Run `setupUnsubscribes()` once to make that
+Sheet (the log shows its link; it also appears in Google Drive). Before sending a parent email,
+leave out everyone in it, then tick **Removed from list**.
