@@ -8,6 +8,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="kencha.css">
 <style>
+.kh-schedule li.is-full{background:var(--kh-cream);border:2px dashed var(--kh-line);color:var(--kh-ink-muted)}
+.kh-schedule li.is-full{align-items:center;flex-wrap:wrap;row-gap:4px}
+.kh-schedule li.is-full span:first-child{white-space:nowrap}
+.full-pill{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:var(--kh-plum);color:#fff;font:700 12px/1.4 var(--kh-font-body);text-transform:uppercase;letter-spacing:.06em;vertical-align:middle}
 /* VOICE  warm, playful, parent-to-parent; short sentences, friendly to every family.
    IDEA   a toy shelf of play blocks with class icons (paintbrush, book, counting beads, drum) in front of the Kencha House door: many subjects, one way of learning.
    PICTURE three small illustrated kids in everyday clothes on a mint hill under a big butter sun. No photos of children.
@@ -135,13 +139,13 @@
         <p class="kh-lead" style="margin:0;color:var(--kh-plum)">For ages 3–5</p>
         <p style="margin:0;font-weight:600">Korean, learned through play. Over six Saturdays, kids pick up Korean words, songs and stories through crafts, games and pretend play. Great for new Korean learners and multilingual families, and open to children of every background.</p>
         <p style="margin:0"><span class="kh-tag" style="background:var(--kh-cream)">Every family is welcome. No Korean experience needed.</span></p>
-        <div class="kh-hero__actions"><a class="kh-btn kh-btn--secondary" href="signup/korean-language-class/">Save a spot</a></div>
+        <div class="kh-hero__actions"><a class="kh-btn kh-btn--secondary" href="signup/korean-language-class/">Register</a></div>
       </div>
       <div class="times">
         <h3>Saturdays · Jan 9 to Feb 13, 2027</h3>
         <ul class="kh-schedule">
           <li><span>Morning class</span><span>9:15–10:15 AM</span></li>
-          <li><span>Late-morning class</span><span>11:30 AM–12:30 PM</span></li>
+          <li class="is-full"><span>Late-morning class</span><span>11:30 AM–12:30 PM <b class="full-pill">Full</b></span></li>
         </ul>
         <dl>
           <dt>Ages</dt><dd>3–5</dd>
