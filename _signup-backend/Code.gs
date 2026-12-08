@@ -11,8 +11,8 @@
  *   3. Deploy > New deployment > Web app (Execute as: Me, Access: Anyone).
  *   4. Paste the web app URL into signup/signup-config.js on the website.
  *
- * Unsubscribes from kenchahouse.ca/unsubscribe/ also come here and go to the
- * "Unsubscribes" tab (created on the first one).
+ * Unsubscribes from kenchahouse.ca/unsubscribe/ also come here. They go to a
+ * separate Google Sheet, "Kencha House Unsubscribes" (run setupUnsubscribes once).
  *
  * To add a new class later: add an entry to CLASSES below, then
  * Deploy > Manage deployments > Edit > Version: New version.
@@ -152,7 +152,7 @@ function doPost(e) {
 var UNSUB_SHEET = 'Unsubscribes';
 var UNSUB_HEADERS = ['Unsubscribed at', 'Email', 'Reason', 'Removed from list'];
 
-/** Saves an unsubscribe to the "Unsubscribes" tab and tells Kencha House. */
+/** Saves an unsubscribe to the separate "Kencha House Unsubscribes" Sheet and tells Kencha House. */
 function unsubscribe_(data) {
   var email = String(data.email || '').trim().toLowerCase().slice(0, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json_({ ok: false, message: 'Please check your email address.' });
@@ -173,21 +173,33 @@ function unsubscribe_(data) {
       name: SETTINGS.businessName,
       subject: 'Unsubscribe: ' + email,
       body: email + ' asked to stop getting Kencha House emails.' + (reason ? '\n\nReason: ' + reason : '') +
-        '\n\nLeave them out of future emails. Sheet: ' + SpreadsheetApp.getActive().getUrl()
+        '\n\nLeave them out of future emails. Unsubscribes Sheet: ' + sh.getParent().getUrl()
     });
   } catch (err) { console.error(err); }
   return json_({ ok: true });
 }
 
+/** The separate "Kencha House Unsubscribes" Google Sheet (made on first use, in this account's Drive). */
 function unsubSheet_() {
-  var ss = SpreadsheetApp.getActive();
-  var sh = ss.getSheetByName(UNSUB_SHEET);
-  if (!sh) {
-    sh = ss.insertSheet(UNSUB_SHEET);
-    sh.getRange(1, 1, 1, UNSUB_HEADERS.length).setValues([UNSUB_HEADERS]).setFontWeight('bold').setBackground('#F1E1EA');
-    sh.setFrozenRows(1);
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('UNSUB_SHEET_ID');
+  var ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Kencha House Unsubscribes');
+    props.setProperty('UNSUB_SHEET_ID', ss.getId());
+    var first = ss.getSheets()[0];
+    first.setName(UNSUB_SHEET);
+    first.getRange(1, 1, 1, UNSUB_HEADERS.length).setValues([UNSUB_HEADERS]).setFontWeight('bold').setBackground('#F1E1EA');
+    first.setFrozenRows(1);
+    first.setColumnWidth(1, 170); first.setColumnWidth(2, 260); first.setColumnWidth(3, 320);
   }
-  return sh;
+  return ss.getSheetByName(UNSUB_SHEET) || ss.getSheets()[0];
+}
+
+/** Run once to make the Unsubscribes Sheet now. The log shows its link. */
+function setupUnsubscribes() {
+  console.log('Kencha House Unsubscribes Sheet: ' + unsubSheet_().getParent().getUrl());
 }
 
 // ---------- Paid checkbox: send a "spot confirmed" email ----------
@@ -223,7 +235,6 @@ function onPaidEdit(e) {
 
 /** Run once from the Apps Script editor. Creates the tab and the Paid trigger. */
 function setup() {
-  unsubSheet_();
   var sheet = sheet_();
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#CDEBDC');
   sheet.setFrozenRows(1);
