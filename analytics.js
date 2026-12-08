@@ -5,10 +5,10 @@
      so nothing like ?email=... on the unsubscribe page ever reaches Google.
    - No names, emails or other personal details are sent. */
 (function () {
-  var GA_ID = 'G-XXXXXXXXXX';
+  var GA_ID = 'G-GSJ3VHD4QR';
   var host = location.hostname.replace(/^www\./, '');
   window.khTrack = function () {};
-  if (host !== 'kenchahouse.ca' || !/^G-[A-Z0-9]+$/.test(GA_ID) || GA_ID === 'G-XXXXXXXXXX') return;
+  if (host !== 'kenchahouse.ca' || !/^G-[A-Z0-9]+$/.test(GA_ID)) return;
 
   var keep = new URLSearchParams();
   new URLSearchParams(location.search).forEach(function (v, k) { if (/^utm_/.test(k)) keep.append(k, v); });
