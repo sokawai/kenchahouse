@@ -57,8 +57,7 @@ Delete the test row afterwards.
   and change the class details, the `classId` value and the time slots in its `index.html`.
 
 ## Limits (free Gmail account)
-Google allows 100 emails a day from a script. Each sign-up sends 2 (parent + you), and each
-Paid tick sends 1, so that covers about 30 to 50 sign-ups a day.
+Google allows 100 emails a day from a script. Each sign-up sends 2 (parent + you); Paid ticks only make drafts, so that covers about 30 to 50 sign-ups a day.
 
 ## Unsubscribes
 Parents can unsubscribe from Kencha House emails at **kenchahouse.ca/unsubscribe/** (linked
@@ -68,8 +67,7 @@ Sheet (the log shows its link; it also appears in Google Drive). Before sending 
 leave out everyone in it, then tick **Removed from list**.
 
 ## "Spot confirmed" email
-When you tick **Paid**, the parent gets the branded confirmation email (first class date, time,
+When you tick **Paid**, a branded confirmation email for that parent appears in Gmail **Drafts** (not sent). Check it and press Send. It includes the first class date, time,
 location with Google Maps link, parking map, washroom, drop-off, what to bring), signed
-"Kay from Kencha House". To see it yourself, run `sendConfirmTest()`; it emails a sample to
-kenchahouse@gmail.com. The words are in `confirmEmailHtml_()` in the script. The parking map is
+"Kay from Kencha House". To see a sample, run `draftConfirmTest()`; it puts one in Drafts. The words are in `confirmEmailHtml_()` in the script. The parking map is
 `email/parking-map.png` on the website.
