@@ -68,6 +68,6 @@ leave out everyone in it, then tick **Removed from list**.
 
 ## "Spot confirmed" email
 When you tick **Paid**, a branded confirmation email for that parent appears in Gmail **Drafts** (not sent). Check it and press Send. It includes the first class date, time,
-location with Google Maps link, parking map, washroom, drop-off, what to bring), signed
+location with Google Maps link, parking map, washroom, drop-off and what to bring, signed
 "Kay from Kencha House". To see a sample, run `draftConfirmTest()`; it puts one in Drafts. The words are in `confirmEmailHtml_()` in the script. The parking map is
 `email/parking-map.png` on the website.
