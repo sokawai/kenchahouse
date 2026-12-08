@@ -66,3 +66,10 @@ in every email footer). Each one is saved to a separate Google Sheet, **Kencha H
 Unsubscribes**, and you get an email about it. Run `setupUnsubscribes()` once to make that
 Sheet (the log shows its link; it also appears in Google Drive). Before sending a parent email,
 leave out everyone in it, then tick **Removed from list**.
+
+## "Spot confirmed" email
+When you tick **Paid**, the parent gets the branded confirmation email (first class date, time,
+location with Google Maps link, parking map, washroom, drop-off, what to bring), signed
+"Kay from Kencha House". To see it yourself, run `sendConfirmTest()`; it emails a sample to
+kenchahouse@gmail.com. The words are in `confirmEmailHtml_()` in the script. The parking map is
+`email/parking-map.png` on the website.
