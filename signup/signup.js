@@ -23,7 +23,7 @@
     Object.keys(slots || {}).forEach(function (id) {
       var input = form.querySelector('input[name="slot"][value="' + id + '"]');
       var label = form.querySelector('[data-status="' + id + '"]');
-      if (!input || !label) return;
+      if (!input || !label || input.hasAttribute('data-force-full')) return;
       var full = !!(slots[id] && slots[id].full);
       input.disabled = full;
       if (full) input.checked = false;
