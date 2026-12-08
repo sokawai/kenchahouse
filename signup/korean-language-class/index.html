@@ -51,8 +51,8 @@
       <legend>1 · Pick a time</legend>
       <div class="su-slots">
         <label class="su-slot"><input type="radio" name="slot" value="9:15" required><span><b>9:15 to 10:15 AM</b><small data-status="9:15">Spots open</small></span></label>
-        <!-- 11:30 class hidden for now (tentatively full, Dec 8 2026). To bring it back, delete the comment markers around the line below.
-        <label class="su-slot"><input type="radio" name="slot" value="11:30" required><span><b>11:30 AM to 12:30 PM</b><small data-status="11:30">Spots open</small></span></label> -->
+        <!-- 11:30 class shown as Full on purpose (Kawai, Dec 8 2026). To reopen it, delete disabled and data-force-full, and change "Full" back to "Spots open". -->
+        <label class="su-slot"><input type="radio" name="slot" value="11:30" required disabled data-force-full><span><b>11:30 AM to 12:30 PM</b><small data-status="11:30">Full</small></span></label>
       </div>
     </fieldset>
 
