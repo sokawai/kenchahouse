@@ -86,6 +86,8 @@
           Object.keys(fills).forEach(function (k) {
             document.querySelectorAll('[data-fill="' + k + '"]').forEach(function (el) { el.textContent = fills[k]; });
           });
+          // Analytics: count the sign-up. Class and time slot only, never names or contact details.
+          if (window.khTrack) window.khTrack('sign_up', { method: 'class_form', class_id: data.classId || '', class_slot: data.slot || '' });
           document.getElementById('signup').hidden = true;
           var done = document.getElementById('done');
           done.hidden = false;
