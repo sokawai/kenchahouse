@@ -57,6 +57,16 @@ tr.hi th,tr.hi td{background:var(--kh-butter)}
 .tour figcaption{padding:12px 16px;font-weight:700;font-size:15px}
 @media(max-width:700px){.tour{grid-template-columns:minmax(0,1fr)}.tour .big{grid-row:auto}}
 .keys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800}.keys li{display:flex;align-items:center;gap:8px}.keys li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--kh-emerald);flex:none}
+.pcards{display:none}
+@media(max-width:640px){.tablewrap{display:none}.pcards{display:grid;gap:14px}
+.pcard{background:var(--kh-cream);border:3px solid var(--kh-ink);border-radius:22px;padding:18px 20px}
+.pcard.hi{background:var(--kh-butter)}
+.pcard h3{font:600 22px/1.15 var(--kh-font-display);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pcard h3 small{font:700 14px var(--kh-font-body);color:var(--kh-ink-muted)}
+.pcard ul{list-style:none;margin:0;padding:0}
+.pcard li{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:2px solid var(--kh-line);font-weight:700}
+.pcard.hi li{border-color:rgba(44,34,48,.15)}
+.pcard li b{font:700 24px/1 var(--kh-font-display);color:var(--kh-plum);white-space:nowrap}}
 .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .info div{background:var(--kh-cream);border-radius:24px;padding:22px 24px}
 .info h3{font:600 21px/1.2 var(--kh-font-display);margin:0 0 6px}
@@ -124,7 +134,8 @@ tr.hi th,tr.hi td{background:var(--kh-butter)}
       <div class="step"><b>2</b><span>Pick your time<small>morning, after school or full day</small></span></div>
       <div class="step"><b>3</b><span>Pay monthly<small>the same days are yours every week</small></span></div>
     </div>
-    <p class="swipe">Swipe the table to see 3 and 5 days a week.</p><div class="tablewrap"><table>
+    <div class="pcards"><div class="pcard"><h3>Morning<small>9am to 1pm</small></h3><ul><li><span>1 day a week</span><b>$300</b></li><li><span>2 days a week</span><b>$560</b></li><li><span>3 days a week</span><b>$780</b></li><li><span>5 days, Mon to Fri</span><b>$1,150</b></li></ul></div><div class="pcard hi"><h3>After school<small>3pm to 7pm</small></h3><ul><li><span>1 day a week</span><b>$450</b></li><li><span>2 days a week</span><b>$840</b></li><li><span>3 days a week</span><b>$1,180</b></li><li><span>5 days, Mon to Fri</span><b>$1,750</b></li></ul></div><div class="pcard"><h3>Full day<small>9am to 7pm</small></h3><ul><li><span>1 day a week</span><b>$650</b></li><li><span>2 days a week</span><b>$1,200</b></li><li><span>3 days a week</span><b>$1,700</b></li><li><span>5 days, Mon to Fri</span><b>$2,500</b></li></ul></div></div>
+    <div class="tablewrap"><table>
       <thead><tr><th style="text-align:left;padding-left:22px;color:var(--kh-plum);font-size:17px;text-transform:uppercase">Per month</th><th>1 day<small>a week</small></th><th>2 days<small>a week</small></th><th>3 days<small>e.g. Mon, Wed, Fri</small></th><th>5 days<small>Mon to Fri</small></th></tr></thead>
       <tbody>
         <tr><th scope="row">Morning<small>9am to 1pm</small></th><td>$300</td><td>$560</td><td>$780</td><td>$1,150</td></tr>
