@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Children's Therapy Room</title>
+<script src="/analytics.js"></script>
 <meta name="claude:search" content="A private one-page website for a children's therapy room for rent on weekdays in North York. Photo gallery of the play space, who it suits, a monthly price grid by days per week, practical details and a contact email. Also called a rental listing or landing page.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -180,4 +181,15 @@ td.best{background:var(--kh-emerald);color:#fff}td.best small{display:block;font
 </section>
 </main>
 <footer class="kh-footer"><div class="kh-container" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><span class="kh-logo kh-logo--reverse" style="font-size:24px"><svg class="kh-logo__mark" viewBox="0 0 190 236" aria-hidden="true"><path d="M22 236 Q0 236 0 214 V95 A95 95 0 0 1 190 95 V214 Q190 236 168 236 H132 V169 A37 37 0 0 0 58 169 V236 Z"/></svg><span>kencha<br>house</span></span><p style="margin:0">kenchahouse.ca · @kenchahouse</p></div></footer>
+<script>
+/* Count clicks on the contact buttons in Google Analytics. No names or emails are sent. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a || !window.khTrack) return;
+  var href = a.getAttribute('href');
+  if (href === '#contact') khTrack('room_book_tour_click');
+  else if (href.indexOf('mailto:') === 0) khTrack('room_email_click');
+  else if (href === '#prices') khTrack('room_see_prices_click');
+});
+</script>
 </body></html>
