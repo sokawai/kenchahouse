@@ -1,0 +1,112 @@
+/* Kencha House teacher pages. Phone first. Colours and type come from kencha.css. */
+[hidden]{display:none!important}
+body.kh{margin:0;line-height:1.45}
+.kh ul,.kh ol{margin:0;padding:0;list-style:none}
+.kh p,.kh h1,.kh h2,.kh h3,.kh h4{margin:0}
+.kh h1{font:600 32px/1.12 var(--kh-font-display)}
+.kh h1:focus{outline:none}
+.kh h1 .kh-hangul{display:block;color:var(--kh-emerald);font-weight:400}
+.kh h2{font:600 23px/1.2 var(--kh-font-display);color:var(--kh-plum);margin:28px 0 12px}
+.kh h3{font:600 18px/1.25 var(--kh-font-display)}
+.kh h4{font:800 15px/1.3 var(--kh-font-body);color:var(--kh-plum);margin:14px 0 4px}
+.kh .sub{color:var(--kh-ink-muted);margin-top:4px}
+.kh a:focus-visible,.kh button:focus-visible,.kh summary:focus-visible{outline:3px solid var(--kh-mauve);outline-offset:2px}
+
+/* Sign-in */
+.signin{max-width:400px;min-height:100vh;min-height:100svh;margin:0 auto;padding:max(48px,10vh) 24px 32px;text-align:center}
+.signin .arch{width:72px;height:90px;fill:var(--kh-mauve);margin-bottom:22px}
+.signin form{margin-top:4px}
+.signin label{display:block;text-align:left;font-weight:800;margin:22px 0 6px}
+.signin .kh-input{width:100%;min-height:52px;font-size:18px}
+.signin .code{font:600 30px/1 var(--kh-font-display);letter-spacing:.35em;text-align:center;padding-left:.35em}
+.signin .kh-btn{margin:16px 0 12px;min-height:52px}
+.kh button:disabled{opacity:.55;cursor:default}
+.link{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--kh-emerald);font:800 16px/1 var(--kh-font-body);cursor:pointer}
+.kh .msg{color:#A32626;font-weight:700;margin:8px 0}
+.msg:empty{display:none}
+
+/* Frame */
+#app{max-width:720px;margin:0 auto;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 10px}
+.top .kh-logo{font-size:23px}
+.signout{min-height:44px;padding:0 6px;border:0;background:none;color:var(--kh-ink-muted);font:700 15px/1 var(--kh-font-body);cursor:pointer}
+#view{padding:4px 20px 0}
+.pills{display:flex;gap:8px;padding:6px 20px 12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--kh-cream);z-index:2}
+.pills::-webkit-scrollbar{display:none}
+.kh .pills a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--kh-linen);color:var(--kh-ink);font-weight:700;font-size:15px;text-decoration:none}
+.kh .pills a[aria-current]{background:var(--kh-plum);color:#fff}
+.tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:#fff;border-top:2px solid var(--kh-line);padding-bottom:env(safe-area-inset-bottom);z-index:3}
+.kh .tabs a{flex:1;max-width:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--kh-ink-muted);font-weight:700;font-size:13px;text-decoration:none}
+.kh .tabs a[aria-current]{color:var(--kh-emerald)}
+.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+/* All weeks */
+.weeks{display:grid;gap:10px;margin-top:16px!important}
+.kh .weeks a{display:flex;align-items:center;gap:14px;padding:6px 8px 6px 14px;border:2px solid var(--kh-line);border-radius:18px;background:#fff;color:inherit;text-decoration:none}
+.kh .weeks a.next{border-color:var(--kh-ink);box-shadow:var(--kh-pop)}
+.date{flex:none;width:38px;text-align:center;font:600 24px/1 var(--kh-font-display);color:var(--kh-plum)}
+.date small{display:block;font:700 13px/1.2 var(--kh-font-body);color:var(--kh-ink-muted)}
+.name{flex:1;min-width:0}
+.name small{display:block;font:700 13px/1.3 var(--kh-font-body);color:var(--kh-plum)}
+.name b{display:block;font:600 19px/1.2 var(--kh-font-display)}
+.name .kh-hangul{color:var(--kh-emerald);font-size:17px}
+.art{flex:none;width:70px;height:70px;padding:6px;border-radius:14px}
+.art svg,.pic svg{display:block;width:100%;height:100%}
+
+/* One week */
+.kh .wkn{font:600 20px/1.2 var(--kh-font-display);color:var(--kh-plum);margin-bottom:4px}
+.wkn span{font:400 15px/1 var(--kh-font-body);color:var(--kh-ink-muted);margin-left:6px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px!important}
+.cols li{padding:10px 6px;border-radius:14px;text-align:center;font-weight:700;font-size:15px;line-height:1.2}
+.cols .kh-hangul,.words .kh-hangul{display:block;font-size:21px}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px!important}
+.words li{padding:8px 12px;border-radius:12px;background:var(--kh-mint);font-size:15px;line-height:1.25}
+.slot{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 12px;padding:4px;border-radius:99px;background:var(--kh-linen)}
+.slot button{min-height:44px;border:0;border-radius:99px;background:none;color:var(--kh-ink);font:700 15px/1 var(--kh-font-body);cursor:pointer}
+.slot button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--kh-ink)}
+.sched{display:grid;gap:8px}
+.sched li{display:grid;grid-template-columns:48px 1fr;min-width:0}
+.sched time{font:600 16px/1.3 var(--kh-font-display);color:var(--kh-plum);padding-top:12px}
+.sched li>div{min-width:0;padding:10px 14px 11px;border:2px solid var(--kh-line);border-radius:16px;background:#fff}
+.sched .o>div{background:var(--kh-blush);border-color:transparent}
+.sched .kh-btn{margin:8px 0 6px;min-height:44px}
+.kh .say{font-family:var(--kh-font-korean);color:var(--kh-forest);font-size:18px;margin-top:3px}
+.toys{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.toys li{font-weight:700;font-size:14px;line-height:1.25}
+.toys img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;margin-bottom:5px}
+.craft{border:2px solid var(--kh-line);border-radius:18px;background:#fff;margin-bottom:10px}
+.craft summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none;border-radius:16px}
+.craft summary::-webkit-details-marker{display:none}
+.craft summary::after{content:"+";margin-left:auto;font:600 28px/1 var(--kh-font-display);color:var(--kh-emerald)}
+.craft[open] summary::after{content:"−"}
+.craft summary .pic{flex:none;width:68px;height:68px;padding:4px;border-radius:12px;background:var(--kh-linen)}
+.craft small{display:block;color:var(--kh-plum);font-weight:700;font-size:14px}
+.craft summary b{display:block;font:600 18px/1.25 var(--kh-font-display)}
+.craft summary .kh-hangul{color:var(--kh-emerald)}
+.craft .in{padding:0 14px 14px}
+.craft .in h4:first-child{margin-top:2px}
+.craft .in>ul li{position:relative;padding-left:14px}
+.craft .in>ul li::before{content:"•";position:absolute;left:0}
+.craft .in>p{margin-top:10px}
+.steps{display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:108px 1fr;gap:12px;align-items:center;line-height:1.35}
+.steps .pic{height:92px;padding:4px;border-radius:12px;background:var(--kh-cream)}
+.steps .say{display:block}
+.kh .note{color:var(--kh-ink-muted);font-size:15px;margin-top:12px}
+
+/* Toys and ground rules */
+.inv{display:grid;gap:10px}
+.inv li{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;padding:8px;border:2px solid var(--kh-line);border-radius:16px;background:#fff;line-height:1.3}
+.inv img{width:112px;height:75px;object-fit:cover;border-radius:10px}
+.inv p{font-size:15px}
+.inv small{font-weight:700;font-size:14px;color:var(--kh-plum)}
+.rule{margin-top:12px;padding:14px 16px;border-radius:18px}
+.kh .rule h2{color:var(--kh-ink);margin:0 0 6px;font-size:20px}
+.rule>ul:not(.ph) li{margin-top:6px}
+.draft{padding:3px 10px;border-radius:99px;background:var(--kh-butter);font:700 13px/1 var(--kh-font-body);vertical-align:2px}
+.ph{margin-top:10px!important;border-top:2px solid rgba(44,34,48,.12)}
+.ph li{padding:8px 0;border-bottom:2px solid rgba(44,34,48,.12);line-height:1.3}
+.ph b{display:block;font-size:19px;font-weight:400}
+.ph span{font-size:15px}
+@media(min-width:560px){.ph li{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:baseline}.steps li{grid-template-columns:150px 1fr}.steps .pic{height:120px}}
+@media print{.tabs,.pills,.signout,.slot{display:none!important}}
