@@ -102,7 +102,7 @@
   function start() {
     $('signin').hidden = true;
     $('app').hidden = false;
-    $('pills').innerHTML = plan.weeks.map(function (w) { return '<a href="#week-' + w.n + '">Week ' + w.n + '</a>'; }).join('');
+    $('pills').innerHTML = plan.weeks.map(function (w) { return '<a href="#week-' + w.n + '"><b>Week ' + w.n + '</b>' + w.mon + ' ' + w.day + '</a>'; }).join('');
     route(true);
   }
 
@@ -119,6 +119,19 @@
         '</span><span class="name"><small>Week ' + w.n + (w.n === next ? ' · Next class' : '') + '</small><b>' + w.title + '</b><span class="kh-hangul" lang="ko">' + w.ko +
         '</span></span><span class="art" style="background:var(--kh-' + w.tint + ')">' + w.art + '</span></a></li>';
     }).join('') + '</ul>';
+  }
+
+  /** Puts the week's colours and words in one box, so it's clear what to teach. */
+  function mainWords(view) {
+    var words = view.querySelector('.words'), colours = view.querySelector('.cols');
+    if (!words) return;
+    var box = document.createElement('section');
+    box.className = 'teach';
+    box.setAttribute('aria-labelledby', 'teach-title');
+    box.innerHTML = '<h2 id="teach-title">Main words to teach</h2><p>Say, repeat and practise these all class.</p>';
+    words.before(box);
+    if (colours) box.append(colours);
+    box.append(words);
   }
 
   function setSlot(slot) {
@@ -141,6 +154,7 @@
     });
     $('pills').hidden = !week;
     if (week) {
+      mainWords(view);
       setSlot(load(SLOT) === 'b' ? 'b' : 'a');
       $('pills').querySelectorAll('a').forEach(function (a, i) {
         var on = plan.weeks[i].n === week.n;

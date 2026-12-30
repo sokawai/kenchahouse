@@ -33,7 +33,8 @@ body.kh{margin:0;line-height:1.45}
 #view{padding:4px 20px 0}
 .pills{display:flex;gap:8px;padding:6px 20px 12px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--kh-cream);z-index:2}
 .pills::-webkit-scrollbar{display:none}
-.kh .pills a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;background:var(--kh-linen);color:var(--kh-ink);font-weight:700;font-size:15px;text-decoration:none}
+.kh .pills a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:0 18px;border-radius:16px;background:var(--kh-linen);color:var(--kh-ink);font-size:14px;line-height:1.25;text-align:center;text-decoration:none}
+.pills b{font-weight:800;font-size:15px}
 .kh .pills a[aria-current]{background:var(--kh-plum);color:#fff}
 .tabs{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:#fff;border-top:2px solid var(--kh-line);padding-bottom:env(safe-area-inset-bottom);z-index:3}
 .kh .tabs a{flex:1;max-width:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:var(--kh-ink-muted);font-weight:700;font-size:13px;text-decoration:none}
@@ -56,9 +57,12 @@ body.kh{margin:0;line-height:1.45}
 /* One week */
 .kh .wkn{font:600 20px/1.2 var(--kh-font-display);color:var(--kh-plum);margin-bottom:4px}
 .wkn span{font:400 15px/1 var(--kh-font-body);color:var(--kh-ink-muted);margin-left:6px}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px!important}
+.teach{margin-top:16px;padding:14px;border:2px solid var(--kh-ink);border-radius:20px;background:#fff;box-shadow:var(--kh-pop)}
+.kh .teach h2{margin:0;color:var(--kh-ink)}
+.teach>p{color:var(--kh-ink-muted);font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px!important}
 .cols li{padding:10px 6px;border-radius:14px;text-align:center;font-weight:700;font-size:15px;line-height:1.2}
-.cols .kh-hangul,.words .kh-hangul{display:block;font-size:21px}
+.cols .kh-hangul,.words .kh-hangul{display:block;font-size:24px}
 .words{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px!important}
 .words li{padding:8px 12px;border-radius:12px;background:var(--kh-mint);font-size:15px;line-height:1.25}
 .slot{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 12px;padding:4px;border-radius:99px;background:var(--kh-linen)}
