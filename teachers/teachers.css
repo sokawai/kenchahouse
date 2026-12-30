@@ -69,7 +69,7 @@ body.kh{margin:0;line-height:1.45}
 .slot button{min-height:44px;border:0;border-radius:99px;background:none;color:var(--kh-ink);font:700 15px/1 var(--kh-font-body);cursor:pointer}
 .slot button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--kh-ink)}
 .sched{display:grid;gap:8px}
-.sched li{display:grid;grid-template-columns:48px 1fr;min-width:0}
+.sched li{display:grid;grid-template-columns:52px 1fr;min-width:0}
 .sched time{font:600 16px/1.3 var(--kh-font-display);color:var(--kh-plum);padding-top:12px}
 .sched li>div{min-width:0;padding:10px 14px 11px;border:2px solid var(--kh-line);border-radius:16px;background:#fff}
 .sched .o>div{background:var(--kh-blush);border-color:transparent}

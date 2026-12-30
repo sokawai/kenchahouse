@@ -121,6 +121,17 @@
     }).join('') + '</ul>';
   }
 
+  /** 9:15 becomes 9:15 AM. Classes run from morning to just after noon. */
+  function ampm(text) {
+    return text.replace(/(^|[^\d:])(8|9|10|11|12):(\d\d)(?!\d| ?[AP]M)/g, function (all, before, h, m) {
+      return before + h + ':' + m + (h === '12' ? '\u00a0PM' : '\u00a0AM');
+    });
+  }
+  function labelTimes(view) {
+    var walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT), n;
+    while ((n = walk.nextNode())) if (/\d:\d\d/.test(n.data)) n.data = ampm(n.data);
+  }
+
   /** Puts the week's colours and words in one box, so it's clear what to teach. */
   function mainWords(view) {
     var words = view.querySelector('.words'), colours = view.querySelector('.cols');
@@ -137,7 +148,7 @@
   function setSlot(slot) {
     save(SLOT, slot);
     document.querySelectorAll('[data-slot]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.slot === slot)); });
-    document.querySelectorAll('time[data-a]').forEach(function (t) { t.textContent = t.dataset[slot]; });
+    document.querySelectorAll('time[data-a]').forEach(function (t) { t.textContent = ampm(t.dataset[slot]).replace('\u00a0', ' '); });
   }
 
   function route(first) {
@@ -155,6 +166,7 @@
     $('pills').hidden = !week;
     if (week) {
       mainWords(view);
+      labelTimes(view);
       setSlot(load(SLOT) === 'b' ? 'b' : 'a');
       $('pills').querySelectorAll('a').forEach(function (a, i) {
         var on = plan.weeks[i].n === week.n;
