@@ -139,7 +139,9 @@ function content_(data) {
   }
   var file = contentFile_();
   if (!file) return json_({ ok: false, reason: 'content', message: 'The class plan isn’t ready yet. Please ask Kencha House.' });
-  return ContentService.createTextOutput('{"ok":true,"content":' + file.getBlob().getDataAsString('UTF-8') + '}')
+  var text = file.getBlob().getDataAsString('UTF-8');
+  if (typeof updatePlan_ === 'function') text = updatePlan_(text); // small edits kept in PlanUpdate.gs, in the script only
+  return ContentService.createTextOutput('{"ok":true,"content":' + text + '}')
     .setMimeType(ContentService.MimeType.JSON);
 }
 
