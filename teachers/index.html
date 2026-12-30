@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teachers · Kencha House</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FBF6F1">
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="../kencha.css">
+<link rel="stylesheet" href="teachers.css">
+</head>
+<body class="kh">
+<!-- Teacher sign-in. This repository is public, so never put class content in it.
+     The class plan arrives from Google Apps Script after the teacher signs in. -->
+
+<main id="signin" class="signin">
+  <svg class="arch" viewBox="0 0 190 236" aria-hidden="true"><path d="M22 236 Q0 236 0 214 V95 A95 95 0 0 1 190 95 V214 Q190 236 168 236 H132 V169 A37 37 0 0 0 58 169 V236 Z"/></svg>
+  <h1>Teacher sign-in</h1>
+
+  <p id="error" class="msg" role="alert"></p>
+  <p id="closed" class="sub" hidden>Teacher sign-in opens soon.</p>
+
+  <form id="email-form" hidden novalidate>
+    <p class="sub">Enter your email and we’ll send you a 6-digit code.</p>
+    <label for="email">Email</label>
+    <input class="kh-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required>
+    <button class="kh-btn kh-btn--primary kh-btn--block">Send my code</button>
+  </form>
+
+  <form id="code-form" hidden novalidate>
+    <p class="sub">If this email is on the teacher list, a 6-digit code is on its way to<br><b id="sent-to"></b></p>
+    <label for="code">6-digit code</label>
+    <input class="kh-input code" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <button class="kh-btn kh-btn--primary kh-btn--block">Sign in</button>
+    <p class="sub">The code works for 10 minutes. Check your spam folder too.</p>
+    <button type="button" class="link" id="resend">Send a new code</button>
+    <button type="button" class="link" id="other">Use a different email</button>
+  </form>
+
+  <p id="status" class="sub" role="status"></p>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <a class="kh-logo" href="#weeks" aria-label="All weeks"><svg class="kh-logo__mark" viewBox="0 0 190 236" aria-hidden="true"><path d="M22 236 Q0 236 0 214 V95 A95 95 0 0 1 190 95 V214 Q190 236 168 236 H132 V169 A37 37 0 0 0 58 169 V236 Z"/></svg><span>kencha<br>house</span></a>
+    <button type="button" class="signout" id="signout">Sign out</button>
+  </header>
+  <nav class="pills" id="pills" aria-label="Weeks" hidden></nav>
+  <main id="view"></main>
+  <nav class="tabs" aria-label="Teacher pages">
+    <a href="#weeks" data-tab="weeks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5"/></svg>Weeks</a>
+    <a href="#toys" data-tab="toys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h7v8H4zM13 12h7v8h-7zM8.5 4h7v8h-7z"/></svg>Toys</a>
+    <a href="#rules" data-tab="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Ground rules</a>
+  </nav>
+</div>
+
+<noscript><p class="sub" style="text-align:center">Please turn on JavaScript to sign in.</p></noscript>
+<script src="teachers-config.js"></script>
+<script src="teachers.js"></script>
+</body></html>
