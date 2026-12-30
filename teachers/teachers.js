@@ -114,7 +114,7 @@
 
   function weeksHtml() {
     var next = nextWeek().n;
-    return '<h1 tabindex="-1">' + plan.title + '</h1><p class="sub">' + plan.intro + '</p><ul class="weeks">' + plan.weeks.map(function (w) {
+    return '<h1 tabindex="-1">' + plan.title + '</h1><ul class="weeks">' + plan.weeks.map(function (w) {
       return '<li><a href="#week-' + w.n + '"' + (w.n === next ? ' class="next"' : '') + '><span class="date"><small>' + w.mon + '</small>' + w.day +
         '</span><span class="name"><small>Week ' + w.n + (w.n === next ? ' · Next class' : '') + '</small><b>' + w.title + '</b><span class="kh-hangul" lang="ko">' + w.ko +
         '</span></span><span class="art" style="background:var(--kh-' + w.tint + ')">' + w.art + '</span></a></li>';
