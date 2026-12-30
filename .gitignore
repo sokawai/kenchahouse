@@ -7,3 +7,6 @@ test-results/
 
 # npm lock (generated on install)
 package-lock.json
+
+# Teacher class content is private and this repo is public
+*-content.json
